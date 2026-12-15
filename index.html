@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第四殡仪馆：子夜 B2 · MORGUE B2</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=20261215c">
+</head>
+<body>
+  <div id="canvas-host" aria-label="三维停尸房场景画布"></div>
+
+  <div id="diegetic-fx-layer" aria-hidden="true">
+    <div id="vignette-pulse"></div>
+    <div id="hud-dread-frost" class="hud-dread-frost"></div>
+    <div id="breath-frost-layer"></div>
+    <div id="scanline-grain-layer"></div>
+    <div id="uv-flash-overlay"></div>
+    <div id="rig-lens-bezel" hidden>
+      <div id="rig-lens-arc"></div>
+      <div id="rig-tritium-bars">
+        <span class="tritium-pip" data-pip="0"></span>
+        <span class="tritium-pip" data-pip="1"></span>
+        <span class="tritium-pip" data-pip="2"></span>
+      </div>
+      <div id="rig-mode-stamp">HALOGEN</div>
+    </div>
+  </div>
+
+  <div id="blackout-curtain" hidden>
+    <div id="blackout-curtain-text">正在接入地下二层防汛闭路……</div>
+  </div>
+  <div id="title-entry-fade" aria-hidden="true"></div>
+
+  <div id="hud-layer">
+    <div id="hud-top-left" class="hud-panel">
+      <div class="hud-date-row">
+        <span class="hud-tag">1999-08-22</span>
+        <span id="hud-clock" class="hud-clock-mono">00:00</span>
+        <span id="hud-act-badge" class="hud-act-badge">第一幕 · 子正封闸</span>
+      </div>
+      <div class="hud-room-row">
+        <span class="hud-dot"></span>
+        <span id="hud-floor-badge" class="hud-floor-badge mono">B2 层</span>
+        <span id="hud-room-name">值班监控室</span>
+        <span id="hud-room-temp" class="hud-temp-mono">16.5°C</span>
+      </div>
+      <div class="hud-meta-row">
+        <span id="hud-mode-badge" class="hud-mode-badge" hidden>标准排班</span>
+        <span id="hud-crimson-clues" class="hud-clue-badge mono">血证 0/4</span>
+      </div>
+      <div id="hud-act4-timer" class="hud-act4-timer" hidden>
+        <span class="act4-label">距离 04:00 防汛开闸</span>
+        <span id="hud-act4-countdown" class="act4-countdown">06:00</span>
+      </div>
+    </div>
+
+    <div id="hud-top-right" class="hud-panel">
+      <div class="hud-vitals-grid">
+        <div class="vital-cell vital-cell-bpm">
+          <span class="vital-label">脉搏 BPM</span>
+          <div class="hud-bpm-row">
+            <span id="hud-bpm" class="vital-value mono">68</span>
+            <canvas id="hud-ecg-canvas" class="hud-ecg-canvas" width="92" height="22" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="vital-cell">
+          <span class="vital-label">光学模式</span>
+          <span id="hud-light-mode" class="vital-value">卤素 [F]</span>
+        </div>
+        <div class="vital-cell">
+          <span class="vital-label">UV 电容</span>
+          <div class="mini-bar-track">
+            <div id="hud-uv-bar" class="mini-bar-fill uv-fill" style="transform: scaleX(0)"></div>
+          </div>
+          <span id="hud-uv-pct" class="vital-mini-num mono">0%</span>
+        </div>
+        <div class="vital-cell">
+          <span class="vital-label">声学噪音</span>
+          <div class="mini-bar-track">
+            <div id="hud-noise-bar" class="mini-bar-fill noise-fill" style="transform: scaleX(0.08)"></div>
+          </div>
+          <span id="hud-noise-pct" class="vital-mini-num mono">低</span>
+        </div>
+      </div>
+      <div class="hud-shortcuts">
+        <button type="button" id="hud-btn-guide" class="hud-chip hud-chip-active" data-action="toggle-guide">[G] 指引</button>
+        <button type="button" id="hud-btn-map" class="hud-chip" data-action="open-blueprint">[V] 地图</button>
+        <button type="button" id="hud-btn-ledger" class="hud-chip" data-action="open-ledger">[Tab] 台账</button>
+        <button type="button" id="hud-btn-hint" class="hud-chip" data-action="open-hint">[H] 提示</button>
+        <button type="button" id="hud-btn-mute" class="hud-chip hud-chip-mute" data-action="toggle-mute">[M] 音</button>
+        <button type="button" id="hud-btn-pause" class="hud-chip" data-action="open-pause">[Esc] 暂停</button>
+      </div>
+    </div>
+
+    <div id="hud-center">
+      <div id="hud-crosshair" class="crosshair">
+        <div id="reticle" class="reticle-frame">
+          <span class="ret-corner ret-tl"></span>
+          <span class="ret-corner ret-tr"></span>
+          <span class="ret-corner ret-bl"></span>
+          <span class="ret-corner ret-br"></span>
+          <span class="ch-dot"></span>
+        </div>
+        <div id="hud-reticle-meta" class="reticle-meta mono" hidden>
+          <span id="hud-reticle-type" class="ret-type-tag">交互</span>
+          <span id="hud-reticle-dist" class="ret-dist-val">1.2m</span>
+        </div>
+      </div>
+      <div id="hud-interact-prompt" class="interact-prompt" hidden>
+        <span id="hud-prompt-key" class="prompt-key">E</span>
+        <span id="hud-interact-text">交互</span>
+      </div>
+      <div id="hud-revolt-banner" class="revolt-banner" hidden>
+        <div class="revolt-head">炉轨破单暴起 · 决死压制</div>
+        <div id="hud-revolt-step" class="revolt-step">① 右键或长按 [U] 轰出紫光爆闪压回推床</div>
+        <div class="revolt-bar-track">
+          <div id="hud-revolt-bar" class="revolt-bar-fill" style="transform: scaleX(1)"></div>
+        </div>
+      </div>
+      <div id="hud-chase-banner" class="chase-banner" hidden>
+        <div class="chase-banner-head">
+          <span id="hud-chase-title">高危追逐逃亡</span>
+          <span id="hud-chase-dist" class="chase-dist mono">追兵 --m</span>
+        </div>
+        <div id="hud-chase-hint" class="chase-hint">按 [Shift] 狂奔 · 按 [E] 摔门阻敌 · 右键 [U] 紫光硬直</div>
+        <div id="hud-chase-grab-alert" class="chase-grab-alert" hidden>
+          <span>【生死挣脱】立刻按右键 / 长按 [U] 紫光爆闪挣脱！</span>
+          <div class="chase-grab-track">
+            <div id="hud-chase-grab-bar" class="chase-grab-fill" style="transform: scaleX(1)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud-waypoint-pin" class="waypoint-pin" hidden>
+      <span id="hud-waypoint-arrow" class="waypoint-arrow">◆</span>
+      <div class="waypoint-body">
+        <span id="hud-waypoint-label" class="waypoint-label">交接台账</span>
+        <span id="hud-waypoint-dist" class="waypoint-dist mono">2.1m</span>
+      </div>
+    </div>
+
+    <div id="hud-minimap-wrap" class="hud-panel hud-minimap-wrap" hidden>
+      <div class="minimap-head">
+        <span id="hud-minimap-title" class="minimap-title">B2 路线图</span>
+        <span id="hud-minimap-dist" class="minimap-dist mono">--m</span>
+      </div>
+      <canvas id="hud-minimap-canvas" class="minimap-canvas" width="184" height="196" title="点击或按 [V] 放大查看 B2 / B3 双层平面图"></canvas>
+      <div id="hud-minimap-target" class="minimap-target">查阅桌面《交接台账》</div>
+      <div class="minimap-foot">
+        <button type="button" id="btn-minimap-guide" class="minimap-mini-btn active" data-action="toggle-guide">[G] 地面线: 开</button>
+        <button type="button" id="btn-minimap-expand" class="minimap-mini-btn" data-action="open-blueprint">[V] 全图</button>
+      </div>
+    </div>
+
+    <div id="hud-bottom">
+      <div id="hud-stamina-wrap" class="stamina-wrap" hidden>
+        <div class="stamina-track">
+          <div id="hud-stamina-bar" class="stamina-fill" style="transform: scaleX(1)"></div>
+        </div>
+      </div>
+      <div id="hud-pointer-hint" class="pointer-hint" hidden>点击画面锁定第一人称视角 · 或按住鼠标拖动环视</div>
+      <div id="hud-objective-strip" class="objective-strip">
+        <span class="obj-prefix">当班任务</span>
+        <span id="hud-objective-text">查阅值班台账并核验四路 CRT 监控警报</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud-toast-layer" aria-live="polite">
+    <div id="hud-breath-wrap" class="breath-wrap" hidden>
+      <div class="breath-header">
+        <span id="hud-breath-label">按住 [Space] 屏住呼吸</span>
+        <span id="hud-breath-sec" class="mono">0.0s / 8.0s</span>
+      </div>
+      <div class="breath-track">
+        <div id="hud-breath-bar" class="breath-fill" style="transform: scaleX(1)"></div>
+        <span class="breath-safe-marker" title="5.5s 安全脱离线"></span>
+      </div>
+    </div>
+    <div id="hud-radio-bar" class="radio-callout-bar" hidden>
+      <span class="radio-wave-dot"></span>
+      <span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span id="hud-radio-speaker" class="radio-speaker mono">老周对讲机 · CH-02</span>
+      <span id="hud-radio-text" class="radio-text"></span>
+    </div>
+    <div id="hud-subtitle-bar" class="subtitle-bar" hidden></div>
+  </div>
+
+  <div id="forensic-modal" class="modal-backdrop" data-modal-id="forensic" data-z="120" hidden>
+    <div id="forensic-dialog" class="modal-window forensic-window" role="dialog" aria-modal="true" aria-labelledby="forensic-modal-title">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span id="forensic-modal-code" class="modal-code-tag">B2-AUTOPSY</span>
+          <h2 id="forensic-modal-title">近景勘验台</h2>
+        </div>
+        <div class="modal-header-actions">
+          <span id="forensic-danger-pill" class="danger-pill" hidden>身后异兆逼近</span>
+          <button type="button" class="btn-ghost btn-sm" data-action="open-ledger">[Tab] 夹板</button>
+          <button type="button" class="btn-ghost btn-sm" data-action="open-hint">[H] 提示</button>
+          <button type="button" class="btn-close" data-close-modal="forensic" aria-label="关闭近景窗口">关闭 [Esc]</button>
+        </div>
+      </header>
+
+      <div id="forensic-pane-autopsy" class="forensic-pane" hidden>
+        <div class="autopsy-layout">
+          <section class="autopsy-viewport-col">
+            <div class="autopsy-view-tabs">
+              <button type="button" id="autopsy-tab-head" class="seg-btn active" data-autopsy-view="head">首颈与咽喉勘验 [1]</button>
+              <button type="button" id="autopsy-tab-ankle" class="seg-btn" data-autopsy-view="ankle">足踝尸斑与脚牌 [2]</button>
+              <span id="autopsy-drawer-pill" class="drawer-badge mono">#01 · 仰卧入库</span>
+            </div>
+
+            <div id="autopsy-stage" class="autopsy-stage">
+              <div id="autopsy-head-view" class="autopsy-subview">
+                <img id="autopsy-base-img" class="autopsy-layer-img" src="assets/corpse_face_dormant_pale.jpg" alt="冷柜遗体近景" loading="lazy" decoding="async">
+                <div id="autopsy-uv-mask" class="autopsy-uv-mask" hidden>
+                  <img id="autopsy-uv-img" class="autopsy-uv-img" src="assets/uv_reveal_suture_sigil.png" alt="365nm 紫光显影" loading="lazy" decoding="async">
+                  <div id="autopsy-uv-decoy-glow" class="autopsy-uv-decoy-glow" hidden></div>
+                </div>
+                <div id="autopsy-shroud-curtain" class="autopsy-shroud-curtain" data-stage="0">
+                  <img class="autopsy-shroud-img" src="assets/corpse_sheet_shroud_closeup.jpg" alt="潮湿白棉裹尸布" loading="lazy" decoding="async">
+                  <div id="autopsy-shroud-handle" class="shroud-drag-handle" role="slider" aria-label="向下拖拽或点击分三段掀开湿白尸单" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" tabindex="0">
+                    <span class="handle-grip"></span>
+                    <span id="autopsy-shroud-hint">按住向下拖拽或点击 [E] 掀开潮湿尸单（第 0 / 3 段）</span>
+                  </div>
+                </div>
+                <div id="autopsy-dark-scrim" class="autopsy-dark-scrim"></div>
+                <div id="autopsy-crimson-seep" class="autopsy-crimson-seep" aria-hidden="true"></div>
+                <div id="autopsy-uv-ring" class="autopsy-uv-ring" hidden></div>
+
+                <div id="laryngeal-mirror-disc" class="laryngeal-mirror-disc" hidden>
+                  <div class="mirror-rim">
+                    <div id="mirror-frost-veil" class="mirror-frost-veil"></div>
+                    <div id="mirror-result-visual" class="mirror-result-visual"></div>
+                    <div id="mirror-a2-chin" class="mirror-a2-chin" hidden>
+                      <img class="a2-chin-photo" src="assets/mirror_a2_chin_reflection.jpg" alt="肩后惨白尸影倒影" loading="lazy" decoding="async">
+                    </div>
+                  </div>
+                  <div id="mirror-status-caption" class="mirror-caption">长按 [Space] 屏息 2.5s 散去镜面热雾</div>
+                </div>
+              </div>
+
+              <div id="autopsy-ankle-view" class="autopsy-subview" hidden>
+                <div class="ankle-inspection-board">
+                  <div class="toe-tag-card">
+                    <div class="toe-tag-hole"></div>
+                    <div class="toe-tag-header">市属第四殡仪馆 · 遗体牛皮纸脚牌</div>
+                    <div class="toe-tag-grid">
+                      <div><span class="tt-k">冷柜编号</span><strong id="toetag-id" class="mono">#01</strong></div>
+                      <div><span class="tt-k">姓名</span><strong id="toetag-name">—</strong></div>
+                      <div><span class="tt-k">性别 / 年龄</span><strong id="toetag-sex-age">—</strong></div>
+                      <div><span class="tt-k">入库时辰</span><strong id="toetag-time" class="mono">—</strong></div>
+                      <div><span class="tt-k">登记姿态</span><strong id="toetag-posture">仰卧入库</strong></div>
+                      <div><span class="tt-k">初步死因</span><strong id="toetag-cause">—</strong></div>
+                    </div>
+                    <div id="toetag-note" class="toe-tag-note"></div>
+                  </div>
+
+                  <div class="livor-clinical-panel">
+                    <div class="livor-header">足踝与颈背坠积尸斑目检（铁证一）</div>
+                    <div id="livor-diagram" class="livor-diagram">
+                      <img id="livor-chart-img" class="livor-chart-img" src="assets/forensic_ankles_normal.jpg" alt="足踝与颈背坠积尸斑检验图谱" loading="lazy" decoding="async">
+                      <div id="livor-unscanned-veil" class="livor-unscanned-veil">尚未掀检足踝 · 点击下方按钮核验坠积尸斑</div>
+                    </div>
+                    <p id="livor-finding-text" class="livor-finding-text">掀开白布并点击下方按钮查验双足脚踝坠积尸斑分布。</p>
+                    <button type="button" id="btn-inspect-ankle" class="btn-clinical">核验双足脚踝尸斑与颈背对照 [E]</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="autopsy-stage-footer">
+              <span id="autopsy-shroud-stage-label" class="mono">掀单进度: 0%（全覆）</span>
+              <span id="autopsy-light-status" class="mono">当前光束: 卤素强光</span>
+              <button type="button" id="btn-shroud-step" class="btn-ghost btn-sm">下掀一段尸单 [E]</button>
+            </div>
+          </section>
+
+          <aside class="autopsy-tools-col">
+            <div class="clinical-card">
+              <div class="card-kicker">遗体体征概览</div>
+              <div id="autopsy-corpse-title" class="corpse-title">#01 · 赵德海</div>
+              <p id="autopsy-appearance-text" class="corpse-desc"></p>
+            </div>
+
+            <div class="clinical-card">
+              <div class="card-kicker">铁证二 · 365nm 紫光与口咽反光镜</div>
+              <div class="tool-btn-row">
+                <button type="button" id="btn-autopsy-halogen" class="btn-tool active">卤素灯 [F]</button>
+                <button type="button" id="btn-autopsy-uv" class="btn-tool">365nm 紫光 [U]</button>
+              </div>
+              <p id="autopsy-uv-readout" class="tool-readout">需先掀开尸单至锁骨（第 3 段），关闭卤素灯 [F] 并开启 365nm 紫光 [U] 扫查皮下脉络。</p>
+              <div class="tool-btn-row">
+                <button type="button" id="btn-autopsy-mirror" class="btn-tool">探入口咽反光镜</button>
+                <button type="button" id="btn-autopsy-breath-hold" class="btn-tool btn-hold">按住屏息 [Space]</button>
+              </div>
+              <p id="autopsy-mirror-readout" class="tool-readout">持【口咽反光小圆镜】凑近唇缝并屏息 2.5s 散去自身呼气白雾。</p>
+            </div>
+
+            <div class="clinical-card">
+              <div class="card-kicker">铁证三 · 刺入测温与 13 秒胸腔听诊</div>
+              <div class="thermal-row">
+                <button type="button" id="btn-autopsy-thermal" class="btn-tool">刺入测温探针</button>
+                <div class="thermal-lcd">
+                  <span class="lcd-unit">CORE TEMP</span>
+                  <strong id="autopsy-temp-lcd" class="mono">--.-°C</strong>
+                </div>
+              </div>
+              <div class="auscultation-box">
+                <div class="ausc-header">
+                  <button type="button" id="btn-autopsy-ausc" class="btn-tool">贴胸听诊 13 秒</button>
+                  <span id="autopsy-ausc-timer" class="mono">0.0s / 13.0s</span>
+                </div>
+                <canvas id="auscultation-wave-canvas" width="440" height="44"></canvas>
+                <div class="ausc-bar-track">
+                  <div id="autopsy-ausc-bar" class="ausc-bar-fill" style="transform: scaleX(0)"></div>
+                </div>
+                <p id="autopsy-ausc-readout" class="tool-readout">需持续贴胸监听满 13.0 秒以分辨溺水气泡音与主煞单向倒吸气。</p>
+              </div>
+            </div>
+
+            <div class="clinical-card autopsy-actions-card">
+              <div class="evidence-pills" id="autopsy-evidence-pills">
+                <span class="ev-pill" data-ev="ankle">铁证一: 未检</span>
+                <span class="ev-pill" data-ev="uv">紫光: 未检</span>
+                <span class="ev-pill" data-ev="mirror">口镜: 未检</span>
+                <span class="ev-pill" data-ev="temp">测温: 未检</span>
+                <span class="ev-pill" data-ev="ausc">听诊: 未检</span>
+              </div>
+              <button type="button" id="btn-load-gurney" class="btn-crimson" hidden>移上接尸推车并贴镇煞封签</button>
+              <button type="button" id="btn-push-drawer-shut" class="btn-secondary">推回并锁紧冷柜门</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="forensic-pane-breaker" class="forensic-pane" hidden>
+        <div class="breaker-panel-shell">
+          <div class="breaker-top-meter">
+            <div class="ammeter-face">
+              <div class="ammeter-scale">
+                <span>0A</span><span>16A</span><span class="warn-zone">32A 上限</span><span class="danger-zone">44A 跳闸</span>
+              </div>
+              <div class="ammeter-bar-track">
+                <div id="breaker-amp-fill" class="ammeter-bar-fill" style="width: 72.7%"></div>
+                <span class="ammeter-limit-line"></span>
+              </div>
+            </div>
+            <div class="ammeter-readout">
+              <span class="amp-label">B2 应急母线负荷</span>
+              <strong id="breaker-amp-text" class="mono">32A / 32A</strong>
+              <span id="breaker-status-badge" class="status-ok">负荷正常</span>
+            </div>
+          </div>
+
+          <div id="breaker-fault-banner" class="fault-banner" hidden>
+            FAULT: WASH_DRAIN_FLOAT_SHORT — 解剖洗消间排污地漏浮球被异物卡死短路，须先徒手清理地漏后方能稳定合闸！
+          </div>
+
+          <div id="breaker-branches-grid" class="breaker-branches-grid">
+            <div class="breaker-card" data-branch="booth_lock_cctv">
+              <div class="breaker-code mono">BR-A · 10A [1]</div>
+              <h3>值班监控与电磁门锁</h3>
+              <p>维持四路黑白 CRT 显像管及 18 秒限时防爆电磁门锁。</p>
+              <button type="button" class="breaker-switch on" data-toggle-branch="booth_lock_cctv">
+                <span class="switch-state">已合闸 ON</span>
+                <span class="switch-amps mono">10A</span>
+              </button>
+            </div>
+
+            <div class="breaker-card" data-branch="cold_compressor">
+              <div class="breaker-code mono">BR-B · 14A [2]</div>
+              <h3>一号冷库氟利昂压缩机</h3>
+              <p>维持 -4.0°C 停尸冷库深冷；拉闸后库温上升并加速尸气共振。</p>
+              <button type="button" class="breaker-switch on" data-toggle-branch="cold_compressor">
+                <span class="switch-state">已合闸 ON</span>
+                <span class="switch-amps mono">14A</span>
+              </button>
+            </div>
+
+            <div class="breaker-card" data-branch="aux_uv_furnace">
+              <div class="breaker-code mono">BR-C · 12A [3]</div>
+              <h3>冷廊紫光快充 / 丙炉排风联锁</h3>
+              <p>为洗消间 365nm 紫外充电座与丙号焚化炉高压排风联锁供电。</p>
+              <button type="button" class="breaker-switch off" data-toggle-branch="aux_uv_furnace">
+                <span class="switch-state">已拉闸 OFF</span>
+                <span class="switch-amps mono">12A</span>
+              </button>
+            </div>
+
+            <div class="breaker-card" data-branch="corridor_lighting">
+              <div class="breaker-code mono">BR-D · 8A [4]</div>
+              <h3>廊道主照明与血雾排烟</h3>
+              <p>维持地下二层走廊与告别厅主照明；拉闸后全廊陷入深红应急微光并提升压迫感，可腾出负荷。</p>
+              <button type="button" id="btn-br-corridor" class="breaker-switch on" data-branch="corridor_lighting" data-toggle-branch="corridor_lighting">
+                <span id="br-corridor-state" class="switch-state">已合闸 ON</span>
+                <span class="switch-amps mono">8A</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="breaker-footnote">全载需求 44A 超出应急母线 32A 极限——任意组合超出 32A 将瞬间过载全跳闸陷入全黑。请根据当前行动目标在监控门锁、冷库制冷、紫光/丙炉联锁与廊道主照明间权衡取舍。</p>
+        </div>
+      </div>
+
+      <div id="forensic-pane-keypad" class="forensic-pane" hidden>
+        <div class="keypad-shell">
+          <div class="keypad-note-card">
+            <div class="note-kicker">老周贴于药柜门板的泛黄字条</div>
+            <p>密码为今晚暴雨急送入库日期四码（<strong class="mono">0822</strong>），加上不锈钢冲洗槽上方瓷砖上用 365nm 荧光防伪笔留下的耗材余量修正值。</p>
+            <p id="keypad-uv-hint" class="uv-clue-line">提示：充好 365nm 紫外灯后关手电 [F]，按 [U] 照洗消间水池上方墙砖即可显影算式。</p>
+          </div>
+
+          <div class="keypad-display-row">
+            <div class="keypad-wheel" data-wheel-idx="0">
+              <button type="button" class="wheel-btn" data-wheel-step="1" data-idx="0">▲</button>
+              <span id="keypad-digit-0" class="wheel-digit mono">0</span>
+              <button type="button" class="wheel-btn" data-wheel-step="-1" data-idx="0">▼</button>
+            </div>
+            <div class="keypad-wheel" data-wheel-idx="1">
+              <button type="button" class="wheel-btn" data-wheel-step="1" data-idx="1">▲</button>
+              <span id="keypad-digit-1" class="wheel-digit mono">0</span>
+              <button type="button" class="wheel-btn" data-wheel-step="-1" data-idx="1">▼</button>
+            </div>
+            <div class="keypad-wheel" data-wheel-idx="2">
+              <button type="button" class="wheel-btn" data-wheel-step="1" data-idx="2">▲</button>
+              <span id="keypad-digit-2" class="wheel-digit mono">0</span>
+              <button type="button" class="wheel-btn" data-wheel-step="-1" data-idx="2">▼</button>
+            </div>
+            <div class="keypad-wheel" data-wheel-idx="3">
+              <button type="button" class="wheel-btn" data-wheel-step="1" data-idx="3">▲</button>
+              <span id="keypad-digit-3" class="wheel-digit mono">0</span>
+              <button type="button" class="wheel-btn" data-wheel-step="-1" data-idx="3">▼</button>
+            </div>
+          </div>
+
+          <div id="keypad-feedback" class="keypad-feedback">拨动四位机械滚轮或直接输入数字后尝试开启药柜插销。</div>
+
+          <div class="keypad-actions">
+            <button type="button" id="btn-keypad-clear" class="btn-ghost">归零</button>
+            <button type="button" id="btn-keypad-submit" class="btn-clinical">扳动药柜锁舌</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="forensic-pane-brazier" class="forensic-pane" hidden>
+        <div class="brazier-shell">
+          <div class="brazier-status-bar">
+            <div>
+              <div class="card-kicker">旧告别厅 · 黄铜镇魂火盆与朱砂香灰印台</div>
+              <p id="brazier-status-text" class="brazier-desc">火盆炭灰冰冷死寂，盆底封蜡中似乎封冻着一把沉重铁钥。</p>
+            </div>
+            <button type="button" id="btn-light-brazier" class="btn-amber">使用防潮火柴点燃镇魂火盆</button>
+          </div>
+
+          <div id="brazier-stamp-section" class="brazier-stamp-section">
+            <div class="brazier-rule-banner">
+              稳压罐余气今晚仅够焚化一具遗体！请核对 [Tab] 台账中的三联法医铁证，选定唯一主煞冷柜编号，蘸香灰朱砂盖下【丙炉司炉铜印】。
+            </div>
+            <div id="brazier-drawer-grid" class="brazier-drawer-grid"></div>
+            <div class="brazier-footer">
+              <span id="brazier-selected-label">尚未选定目标冷柜编号</span>
+              <button type="button" id="btn-stamp-seal" class="btn-crimson" disabled>蘸香灰朱砂 · 盖印绑定镇煞封炉符</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="forensic-pane-peepslot" class="forensic-pane" hidden>
+        <div class="peepslot-shell">
+          <div id="peepslot-viewport" class="peepslot-viewport">
+            <div id="peepslot-dark-corridor" class="peepslot-dark-corridor">
+              <div class="corridor-slit-glow"></div>
+              <span class="slit-empty-note">门外南段冷廊昏暗潮湿，暂时未见人影……但别忘了监控室正下方存在盲区。</span>
+            </div>
+            <img id="peepslot-eye-img" class="peepslot-eye-img" src="assets/peepslot_eye_wet.jpg" alt="门缝外紧贴钢板的充血独眼" loading="lazy" decoding="async" hidden>
+            <div class="peepslot-metal-frame"></div>
+          </div>
+          <div id="peepslot-caption" class="peepslot-caption">你轻轻拨开了重型钢门的铁皮窥视滑盖。</div>
+          <div class="peepslot-actions">
+            <button type="button" id="btn-peepslot-close" class="btn-secondary">猛地合上铁皮滑盖 [E / Esc]</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="forensic-pane-valve" class="forensic-pane" hidden>
+        <div class="valve-shell">
+          <div class="manometer-card">
+            <div class="card-kicker">丙号焚化炉 · 稳压总表（绿窗 0.40 – 0.48 MPa）</div>
+            <div class="manometer-bar-wrap">
+              <div class="manometer-green-zone"></div>
+              <div id="valve-pressure-fill" class="manometer-fill" style="width: 0%"></div>
+            </div>
+            <div class="manometer-stats">
+              <strong id="valve-pressure-lcd" class="mono">0.00 MPa</strong>
+              <span id="valve-pressure-status">气压不足 · 联锁未就绪</span>
+            </div>
+          </div>
+          <div class="valve-controls-grid">
+            <div class="valve-card">
+              <h4>西管廊 · 燃气主阀 A</h4>
+              <p>每顺时针拧动一圈注入燃气压力 <strong class="mono">+0.18 MPa</strong>。</p>
+              <button type="button" id="btn-turn-valve-a" class="btn-amber">拧转燃气主阀 A (+0.18 MPa) [1]</button>
+            </div>
+            <div class="valve-card">
+              <h4>东管廊 · 排烟风门稳压阀 B</h4>
+              <p>每拨动一档泄放倒灌背压 <strong class="mono">-0.07 MPa</strong>。</p>
+              <button type="button" id="btn-turn-valve-b" class="btn-clinical">调节排烟风门阀 B (-0.07 MPa) [2]</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="forensic-pane-note" class="forensic-pane" hidden>
+        <article class="note-paper-sheet">
+          <div id="note-stamp" class="note-red-stamp">市属第四殡仪馆</div>
+          <h3 id="note-title">交接记录</h3>
+          <div id="note-body" class="note-body"></div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <div id="cctv-modal" class="modal-backdrop" data-modal-id="cctv" data-z="130" hidden>
+    <div class="modal-window cctv-window" role="dialog" aria-modal="true" aria-labelledby="cctv-title">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-code-tag">CRT-4CH · 12FPS</span>
+          <h2 id="cctv-title">B2 闭路安防四路监视器</h2>
+        </div>
+        <div class="modal-header-actions">
+          <span id="cctv-osd-status" class="mono cctv-signal-pill">SIGNAL LOCK</span>
+          <button type="button" class="btn-ghost btn-sm" data-action="open-ledger">[Tab] 夹板</button>
+          <button type="button" class="btn-ghost btn-sm" data-action="open-hint">[H] 提示</button>
+          <button type="button" class="btn-close" data-close-modal="cctv">退出监视器 [Esc]</button>
+        </div>
+      </header>
+
+      <div class="cctv-body">
+        <div class="cctv-crt-bezel">
+          <canvas id="cctv-canvas" width="720" height="540"></canvas>
+          <div class="crt-glass-glare"></div>
+          <div id="cctv-deadframe-warn" class="cctv-deadframe-warn" hidden>OSD 时间戳冻结 — 画面疑似已被劫持为 5 秒前死帧！</div>
+          <div id="cctv-d1-overlay" class="cctv-d1-overlay" hidden>
+            <div class="d1-alert-title">CAM-04 内线信号遭劫持 — 湿白身影已贴近你椅背后方！</div>
+            <div class="d1-alert-sub">绝对不要按 Esc 回头！立刻死死按住 [Space] 屏息 4.5 秒等待白影退散！</div>
+            <div class="d1-progress-track">
+              <div id="cctv-d1-progress" class="d1-progress-fill" style="transform: scaleX(0)"></div>
+            </div>
+            <button type="button" id="btn-cctv-d1-hold" class="btn-crimson">按住 [Space] 死盯屏幕屏息不动</button>
+          </div>
+        </div>
+
+        <aside class="cctv-controls">
+          <div class="card-kicker">视频通道切换（快捷键 1–4 / Q）</div>
+          <div class="cctv-channel-list">
+            <button type="button" class="cam-btn active" data-cam="CAM-01"><span class="mono">1</span> CAM-01 冷廊北西岔口</button>
+            <button type="button" class="cam-btn" data-cam="CAM-02"><span class="mono">2</span> CAM-02 一号冷藏冷库</button>
+            <button type="button" class="cam-btn" data-cam="CAM-03"><span class="mono">3</span> CAM-03 旧告别厅灵台</button>
+            <button type="button" class="cam-btn" data-cam="CAM-04"><span class="mono">4</span> CAM-04 备用内线</button>
+            <button type="button" class="cam-btn" data-cam="QUAD"><span class="mono">Q</span> 四画面分割模式</button>
+          </div>
+          <div class="cctv-blindspot-box">
+            <div class="card-kicker">机位盲区备忘</div>
+            <p id="cctv-blindspot-text">盲区：无法拍到南廊与值班室钢门正下方。</p>
+          </div>
+          <div class="cctv-maglock-box">
+            <div class="card-kicker">值班室 18s 限时电磁门锁</div>
+            <div id="cctv-maglock-status" class="mono">待命 · 未锁定</div>
+            <button type="button" id="btn-cctv-maglock" class="btn-amber">远程吸合值班室电磁门锁</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="ledger-modal" class="modal-backdrop" data-modal-id="ledger" data-z="145" hidden>
+    <div class="modal-window ledger-window" role="dialog" aria-modal="true" aria-labelledby="ledger-title">
+      <div class="clipboard-clip"></div>
+      <header class="modal-header ledger-header">
+        <div class="modal-title-group">
+          <span class="modal-code-tag paper-tag">1999-08-22 · 夜班执勤</span>
+          <h2 id="ledger-title">《B2 夜班交接台账与法医勘验夹板》</h2>
+        </div>
+        <div class="modal-header-actions">
+          <span id="ledger-seed-badge" class="mono paper-seed-badge">排班批次: 19990822</span>
+          <button type="button" class="btn-close paper-close" data-close-modal="ledger">合上夹板 [Tab / Esc]</button>
+        </div>
+      </header>
+
+      <nav class="ledger-tabs">
+        <button type="button" class="ledger-tab active" data-ledger-tab="matrix">六格遗体勘验表 (#01–#06) [1]</button>
+        <button type="button" class="ledger-tab" data-ledger-tab="inventory">随身证物与血证 [2]</button>
+        <button type="button" class="ledger-tab" data-ledger-tab="rules">老周字条与三联铁证规程 [3]</button>
+        <button type="button" id="ledger-tab-btn-codex" class="ledger-tab" data-ledger-tab="codex" data-tab="codex">怨煞遭遇录 <span id="ledger-codex-tab-count" class="ledger-tab-count mono">0/20</span> [4]</button>
+      </nav>
+      <div id="ledger-progress-strip" class="ledger-progress-strip mono">核验进度 0/6 · 血色物证 0/4 · 第一幕</div>
+
+      <div id="ledger-tab-matrix" class="ledger-tab-panel">
+        <div class="ledger-table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>冷柜</th>
+                <th>姓名 / 死因 / 入库</th>
+                <th>铁证一：足踝直立尸斑</th>
+                <th>铁证二：紫光黑脉 &amp; 口咽黑霜</th>
+                <th>铁证三：核心逆温 &amp; 13s 听诊</th>
+                <th>法医判定标记</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-matrix-body"></tbody>
+            <tfoot>
+              <tr id="ledger-row-07-bleed" class="bleeding-row-07" hidden>
+                <td class="mono bleed-ink">#07</td>
+                <td class="bleed-ink"><strong>陈默</strong> · 替烧借窍 · 04:00 寅初</td>
+                <td class="bleed-ink" colspan="3">备注：尚有体温，勿塞压口棉，勿封口——它在你身后数格数</td>
+                <td class="bleed-ink mono">已预定</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div id="ledger-selected-dossier" class="ledger-dossier-detail"></div>
+      </div>
+
+      <div id="ledger-tab-inventory" class="ledger-tab-panel" hidden>
+        <div id="ledger-inventory-grid" class="inventory-grid"></div>
+        <div id="ledger-crimson-clues-section" class="ledger-crimson-section">
+          <div class="ledger-crimson-head">
+            <span>血色现场物证勘录</span>
+            <span id="ledger-crimson-clues-count" class="mono">0 / 4</span>
+          </div>
+          <div id="ledger-crimson-clues-grid" class="ledger-crimson-grid"></div>
+        </div>
+      </div>
+
+      <div id="ledger-tab-rules" class="ledger-tab-panel" hidden>
+        <div id="ledger-notes-list" class="notes-archive-list"></div>
+      </div>
+
+      <div id="ledger-tab-codex" class="ledger-tab-panel" hidden>
+        <div class="ledger-codex-bar">
+          <div class="ledger-codex-heading">
+            <strong>B2 / B3 怨煞遭遇录 · 二十异兆档案</strong>
+            <span class="ledger-codex-sub">未遭遇异兆已涂黑封存，标注出没幕次与地点以便回溯追查</span>
+          </div>
+          <span id="ledger-codex-count" class="ledger-codex-count mono">已遭遇 0 / 20</span>
+        </div>
+        <div class="codex-progress-track ledger-codex-track">
+          <div id="ledger-codex-progress-fill" class="codex-progress-fill" style="transform: scaleX(0)"></div>
+        </div>
+        <div id="ledger-codex-grid" class="codex-grid codex-grid-ledger"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint-drawer" class="modal-backdrop modal-drawer-right" data-modal-id="hint" data-z="160" hidden>
+    <aside class="hint-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="hint-drawer-title">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span id="hint-gate-badge" class="modal-code-tag">GATE G01</span>
+          <h2 id="hint-drawer-title">老周夜班传呼备忘录</h2>
+        </div>
+        <button type="button" class="btn-close" data-close-modal="hint">收起 [H / Esc]</button>
+      </header>
+
+      <div class="hint-body">
+        <div id="hint-gate-title" class="hint-current-topic">值班室接班与冷库报警</div>
+        <p class="hint-disclaimer">按需逐阶翻页，绝不剧透惊吓节点与随机排班真凶。</p>
+
+        <div class="hint-tier-card unlocked" id="hint-tier-1">
+          <div class="tier-head"><span>一阶备忘 · 现场异常方向</span><span class="mono">TIER 1</span></div>
+          <p id="hint-tier-1-text"></p>
+        </div>
+
+        <div class="hint-tier-card locked" id="hint-tier-2">
+          <div class="tier-head"><span>二阶备忘 · 法医与机械规则</span><span class="mono">TIER 2</span></div>
+          <p id="hint-tier-2-text" hidden></p>
+          <button type="button" id="btn-unlock-tier-2" class="btn-ghost btn-block">再翻一页备忘（解锁二阶提示）</button>
+        </div>
+
+        <div class="hint-tier-card locked" id="hint-tier-3">
+          <div class="tier-head"><span>三阶批注 · 精确防卡关步骤</span><span class="mono">TIER 3</span></div>
+          <p id="hint-tier-3-text" hidden></p>
+          <button type="button" id="btn-unlock-tier-3" class="btn-ghost btn-block" disabled>翻到页底批注（先解锁二阶）</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="pause-overlay" class="modal-backdrop" data-modal-id="pause" data-z="180" hidden>
+    <div class="modal-window pause-window" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-code-tag">SHIFT PAUSED</span>
+          <h2 id="pause-title">子夜值班暂停</h2>
+        </div>
+      </header>
+      <div class="pause-body">
+        <div class="setting-row">
+          <label for="pause-volume">主音频音量</label>
+          <input id="pause-volume" type="range" min="0" max="100" value="80">
+          <span id="pause-volume-val" class="mono">80%</span>
+        </div>
+        <div class="setting-row">
+          <label for="pause-sensitivity">第一人称视角灵敏度</label>
+          <input id="pause-sensitivity" type="range" min="30" max="200" value="100">
+          <span id="pause-sensitivity-val" class="mono">1.0x</span>
+        </div>
+        <div class="setting-row">
+          <label for="pause-mute">静音切换</label>
+          <button type="button" id="pause-mute" class="btn-ghost btn-sm">声音已开启</button>
+        </div>
+
+        <div class="pause-actions">
+          <button type="button" id="btn-pause-resume" class="btn-clinical btn-block">继续子夜值班 [Esc]</button>
+          <button type="button" id="btn-pause-retry" class="btn-amber btn-block">从本幕检查点重新开始</button>
+          <button type="button" id="btn-pause-title" class="btn-ghost btn-block">返回标题界面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-blueprint" class="modal-backdrop" data-modal-id="blueprint" data-z="165" hidden>
+    <div class="modal-window blueprint-window" role="dialog" aria-modal="true" aria-labelledby="blueprint-title">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-code-tag">B2 / B3 MAP · 1999</span>
+          <h2 id="blueprint-title">市属第四殡仪馆 · 双层实况平面与导引路线图</h2>
+        </div>
+        <div class="modal-header-actions">
+          <div class="bp-floor-tabs">
+            <button type="button" id="btn-bp-floor-b2" class="bp-floor-tab active" data-bp-floor="0">B2 地下二层</button>
+            <button type="button" id="btn-bp-floor-b3" class="bp-floor-tab" data-bp-floor="1">B3 深井三层</button>
+          </div>
+          <button type="button" id="btn-blueprint-close" class="btn-close">关闭 [V / Esc]</button>
+        </div>
+      </header>
+      <div class="blueprint-body">
+        <div class="blueprint-canvas-wrap">
+          <canvas id="blueprint-canvas" class="blueprint-canvas" width="600" height="520"></canvas>
+        </div>
+        <aside class="blueprint-side">
+          <div class="blueprint-card">
+            <div class="card-kicker">当前下一目标</div>
+            <div id="blueprint-obj-title" class="blueprint-obj-title">查阅桌面《交接台账》</div>
+            <div class="blueprint-meta-row">
+              <span>所在区域</span>
+              <strong id="blueprint-obj-room">值班监控室</strong>
+            </div>
+            <div class="blueprint-meta-row">
+              <span>沿路距离</span>
+              <strong id="blueprint-obj-dist" class="mono">2.1m</strong>
+            </div>
+            <div class="blueprint-route-box">
+              <span class="blueprint-route-label">推荐路线</span>
+              <div id="blueprint-route-text" class="blueprint-route-text">值班室</div>
+            </div>
+          </div>
+          <div class="blueprint-card">
+            <div class="card-kicker">图例说明</div>
+            <div class="blueprint-legend-list">
+              <div class="legend-item"><span class="legend-swatch sw-player"></span>当前位置与朝向</div>
+              <div class="legend-item"><span class="legend-swatch sw-route"></span>绕墙实况导引路线</div>
+              <div class="legend-item"><span class="legend-swatch sw-door-open"></span>已开启通路门</div>
+              <div class="legend-item"><span class="legend-swatch sw-door-unlocked"></span>未上锁（可直接推开）</div>
+              <div class="legend-item"><span class="legend-swatch sw-door-locked"></span>反锁 / 暗闩 / 闭合防火卷帘（须绕行或解锁）</div>
+            </div>
+          </div>
+          <div class="blueprint-actions">
+            <button type="button" id="btn-blueprint-toggle-guide" class="btn-clinical btn-block">3D 地面导引光带：已开启 [G]</button>
+            <button type="button" id="btn-blueprint-resume" class="btn-ghost btn-block">返回第一人称继续值班 [V]</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="choice-modal" class="modal-backdrop" data-modal-id="choice" data-z="170" hidden>
+    <div class="modal-window choice-window" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+      <div class="choice-plate-wrap">
+        <img id="choice-plate-img" class="choice-plate-img" src="assets/choice_01_pump_zhou.jpg" alt="剧情抉择瞬间" decoding="async">
+        <div class="choice-plate-vignette"></div>
+        <span id="choice-badge" class="choice-badge mono">关键抉择</span>
+      </div>
+      <div class="choice-body-wrap">
+        <div class="choice-header-block">
+          <h2 id="choice-title">命运分岔</h2>
+          <p id="choice-subtitle" class="choice-subtitle"></p>
+        </div>
+        <p id="choice-body" class="choice-desc"></p>
+        <div class="choice-options-grid">
+          <button type="button" id="btn-choice-a" class="choice-option-card choice-opt-a" data-choice-opt="A">
+            <div class="choice-opt-head">
+              <span class="choice-key mono">[1]</span>
+              <strong id="choice-a-title">选项一</strong>
+              <span id="choice-a-tag" class="choice-opt-tag">后果</span>
+            </div>
+            <p id="choice-a-desc"></p>
+          </button>
+          <button type="button" id="btn-choice-b" class="choice-option-card choice-opt-b" data-choice-opt="B">
+            <div class="choice-opt-head">
+              <span class="choice-key mono">[2]</span>
+              <strong id="choice-b-title">选项二</strong>
+              <span id="choice-b-tag" class="choice-opt-tag">后果</span>
+            </div>
+            <p id="choice-b-desc"></p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="title-overlay" class="modal-backdrop title-screen" data-modal-id="title" data-z="190">
+    <canvas id="title-fx-canvas" class="title-fx-canvas" aria-hidden="true"></canvas>
+    <div class="title-scrim" aria-hidden="true"></div>
+    <div id="title-whisper-layer" class="title-whisper-layer" aria-hidden="true">
+      <span id="title-whisper-text" class="title-whisper-text"></span>
+    </div>
+
+    <header class="title-monitor-bar">
+      <div class="title-cam-telemetry mono">
+        <span class="title-rec-dot" aria-hidden="true"></span>
+        <span class="title-cam-id">CAM-02 · 一号冷藏停尸库</span>
+        <span class="title-tel-sep">|</span>
+        <span id="title-live-clock">1999-08-22 00:00:00</span>
+        <span class="title-tel-sep">|</span>
+        <span id="title-live-temp" class="title-temp-readout">-4.0°C</span>
+      </div>
+      <div class="title-bio-telemetry">
+        <div class="title-ecg-wrap" aria-hidden="true">
+          <canvas id="title-ecg-canvas" class="title-ecg-canvas" width="144" height="30"></canvas>
+          <span id="title-live-bpm" class="title-bpm-readout mono">68 BPM</span>
+        </div>
+        <button type="button" id="btn-title-audio-toggle" class="title-audio-pill mono" title="切换标题环境音效">环境音 · 点击唤醒</button>
+      </div>
+    </header>
+
+    <div class="title-stage-layout">
+      <section class="title-hero-rail" aria-label="主菜单">
+        <div class="title-eyebrow mono">市属第四殡仪馆 · 地下二层防汛封井</div>
+        <h1 class="title-main" data-text="第四殡仪馆：子夜 B2">第四殡仪馆：子夜 B2</h1>
+        <div class="title-blood-rule" aria-hidden="true"></div>
+        <div class="title-sub mono">MORGUE B2 · 阴水封井 · 子时借窍</div>
+        <p class="title-hook">六格不锈钢冷柜之中，有一具未封七窍的新尸正在苏醒——而丙号焚化炉的余气，今晚只够烧一次。</p>
+        <div class="title-active-mode-bar">
+          <span class="title-mode-dot" aria-hidden="true"></span>
+          <span id="title-active-mode-pill" class="title-mode-summary mono">当前排班：标准叙事排班 · #04 完整剧情</span>
+        </div>
+
+        <nav class="title-menu-stack" aria-label="子夜值班菜单">
+          <button type="button" id="btn-start-shift" class="title-menu-btn title-menu-primary" data-title-cam="start">
+            <span class="title-menu-label">签收子夜值班表</span>
+            <span class="title-menu-meta mono">开始新班次</span>
+          </button>
+          <button type="button" id="btn-continue-shift" class="title-menu-btn title-menu-continue" data-title-cam="continue" hidden>
+            <span class="title-menu-label">继续上次值班</span>
+            <span class="title-menu-meta mono">读取存档</span>
+          </button>
+          <button type="button" id="btn-title-drawer-mode" class="title-menu-btn" data-title-drawer="mode" data-title-cam="mode">
+            <span class="title-menu-label">夜班排班模式</span>
+            <span id="title-mode-chip" class="title-inline-tag mono">STORY</span>
+          </button>
+          <button type="button" id="btn-open-codex" class="title-menu-btn" data-title-cam="codex">
+            <span class="title-menu-label">怨煞遭遇录</span>
+            <span id="title-codex-count" class="codex-count-pill mono">0/20</span>
+          </button>
+          <button type="button" id="btn-title-drawer-settings" class="title-menu-btn" data-title-drawer="settings" data-title-cam="settings">
+            <span class="title-menu-label">感官校准与规程</span>
+            <span class="title-menu-meta mono">音量 / 灵敏度 / 操作</span>
+          </button>
+        </nav>
+
+        <div class="title-foot-note mono">建议佩戴耳机 · 移动鼠标窥视冷库深处</div>
+      </section>
+
+      <aside id="title-side-drawer" class="title-side-drawer" aria-label="排班与校准抽屉" hidden>
+        <div class="title-drawer-head">
+          <div class="title-drawer-tabs">
+            <button type="button" id="btn-title-tab-mode" class="title-drawer-tab active" data-title-drawer-tab="mode">排班模式</button>
+            <button type="button" id="btn-title-tab-settings" class="title-drawer-tab" data-title-drawer-tab="settings">校准与规程</button>
+          </div>
+          <button type="button" id="btn-title-drawer-close" class="btn-close btn-sm" aria-label="收起抽屉">收起 [Esc]</button>
+        </div>
+
+        <div id="title-drawer-pane-mode" class="title-drawer-pane">
+          <div class="card-kicker">夜班排班模式选择</div>
+          <div class="mode-toggle-row title-drawer-modes">
+            <button type="button" id="btn-mode-canonical" class="mode-card active" data-mode="canonical">
+              <div class="mode-card-head"><strong>标准叙事排班</strong><span class="mode-tag mono">STORY</span></div>
+              <span>种子 19990822 · 默认主煞 #04 完整剧情线</span>
+              <span class="mode-pacing mode-pacing-director">导演保底全鬼</span>
+            </button>
+            <button type="button" id="btn-mode-seeded" class="mode-card" data-mode="seeded">
+              <div class="mode-card-head"><strong>随机排班重玩</strong><span class="mode-tag mono">SEEDED</span></div>
+              <span>Mulberry32 种子动态轮换主煞与药柜密码</span>
+              <span class="mode-pacing mode-pacing-chaos">混沌高密随机鬼</span>
+            </button>
+            <button type="button" id="btn-mode-nightmare" class="mode-card mode-card-nightmare" data-mode="nightmare">
+              <div class="mode-card-head"><strong>血夜噩梦模式</strong><span class="mode-tag mode-tag-crimson mono">BLOOD NIGHT</span></div>
+              <span>血雾压迫 +28% · 120s 封炉死限 · 高分评定</span>
+              <span class="mode-pacing mode-pacing-chaos">混沌高密随机鬼</span>
+            </button>
+            <button type="button" id="btn-mode-forensic" class="mode-card mode-card-forensic" data-mode="forensic">
+              <div class="mode-card-head"><strong>无杀勘验模式</strong><span class="mode-tag mode-tag-forensic mono">NO LETHAL</span></div>
+              <span>保留全血色恐怖与惊吓 · 禁用处决自由勘验</span>
+              <span class="mode-pacing mode-pacing-director">导演保底全鬼</span>
+            </button>
+          </div>
+          <div id="title-seed-row" class="seed-input-row" hidden>
+            <label for="title-seed-input">排班种子编号</label>
+            <input id="title-seed-input" class="mono" type="number" min="1" max="99999999" value="19990823">
+            <button type="button" id="btn-random-seed" class="btn-ghost btn-sm">随机换班</button>
+          </div>
+        </div>
+
+        <div id="title-drawer-pane-settings" class="title-drawer-pane" hidden>
+          <div class="title-drawer-section">
+            <div class="card-kicker">感官与操纵校准（建议佩戴耳机）</div>
+            <div class="setting-row">
+              <label for="title-volume">音频音量</label>
+              <input id="title-volume" type="range" min="0" max="100" value="80">
+              <span id="title-volume-val" class="mono">80%</span>
+            </div>
+            <div class="setting-row">
+              <label for="title-sensitivity">视角灵敏度</label>
+              <input id="title-sensitivity" type="range" min="30" max="200" value="100">
+              <span id="title-sensitivity-val" class="mono">1.0x</span>
+            </div>
+          </div>
+
+          <div class="title-drawer-section">
+            <div class="card-kicker">夜班核心操作规程</div>
+            <ul class="controls-list">
+              <li><kbd>WASD</kbd> / <kbd>Shift</kbd><span>缓慢挪步 / 急步快走（提高脚步噪音）</span></li>
+              <li><kbd>E</kbd><span>交互、拉冷柜、掀尸单、查血证、推运尸车</span></li>
+              <li><kbd>F</kbd><span>卤素强光手电（迫近时直照会激怒主煞）</span></li>
+              <li><kbd>U</kbd> / <kbd>右键</kbd><span>尸检按 U 切换常亮 / 探索按 U 或右键爆闪</span></li>
+              <li><kbd>Space</kbd><span>按住屏住呼吸（避猎 5.5s，超 8s 缺氧暴露）</span></li>
+              <li><kbd>R</kbd> / <kbd>M</kbd><span>勘验感知脉冲（感应近距线索）/ 一键静音</span></li>
+              <li><kbd>Tab</kbd> / <kbd>C</kbd> / <kbd>H</kbd><span>法医夹板 / 监视器 / 三阶防卡关提示</span></li>
+            </ul>
+          </div>
+
+          <div class="title-drawer-section">
+            <div class="card-kicker">当夜封井档案摘要</div>
+            <p class="title-synopsis">
+              特大台风夜，防汛液压闸将见习敛尸员陈默独自封死在地下二层停尸库与火化间。你必须在 30 厘米贴脸掀单、365nm 紫光扫脉与四路黑白监控的盲区背叛间查清唯一主煞，赶在 04:00 之前封炉断根。
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="codex-overlay" class="modal-backdrop" data-modal-id="codex" data-z="192" hidden>
+    <div class="modal-window codex-window" role="dialog" aria-modal="true" aria-labelledby="codex-title">
+      <header class="modal-header codex-header">
+        <div class="modal-title-group">
+          <span class="modal-code-tag codex-code-tag">B2/B3-CODEX · 20 ENTITIES</span>
+          <h2 id="codex-title">B2 / B3 怨煞遭遇录</h2>
+        </div>
+        <div class="modal-header-actions">
+          <span id="codex-modal-count" class="codex-progress-pill mono">已遭遇 0 / 20</span>
+          <button type="button" class="btn-close" data-close-modal="codex" aria-label="关闭怨煞遭遇录">关闭 [Esc]</button>
+        </div>
+      </header>
+      <div class="codex-subbar">
+        <span class="codex-subbar-note">亲历地下二层与三层二十项怨煞异兆即可永久收录影像档案；未遭遇条目保留出没幕次与地点线索。</span>
+        <div class="codex-progress-track">
+          <div id="codex-progress-fill" class="codex-progress-fill" style="transform: scaleX(0)"></div>
+        </div>
+      </div>
+      <div class="codex-scroll-body">
+        <div id="codex-modal-grid" class="codex-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scare-flash-layer" aria-hidden="true">
+    <div id="scare-flash-overlay" hidden>
+      <img id="scare-flash-img" class="scare-flash-img" src="assets/scare_corridor_face_flash.jpg" alt="恐怖近景瞬闪" loading="lazy" decoding="async">
+      <div class="scare-flash-strobe"></div>
+      <div class="scare-flash-vignette"></div>
+    </div>
+    <div id="scare-hand-grab-overlay" hidden>
+      <div class="scare-hand-vignette"></div>
+      <div class="scare-hand-strobe"></div>
+      <img id="scare-hand-grab-img" class="scare-hand-grab-img" src="assets/scare_autopsy_hand_grab.png" alt="青紫尸手暴起扑抓" loading="lazy" decoding="async">
+    </div>
+  </div>
+
+  <div id="lethal-ending-layer" class="modal-backdrop" data-modal-id="lethal" data-z="200" hidden>
+    <div id="lethal-scare-view" class="lethal-scare-view" hidden>
+      <img id="lethal-scare-img" class="lethal-full-img" src="assets/scare_lethal_drawer_grab.jpg" alt="索命处决瞬间" loading="lazy" decoding="async">
+      <div class="lethal-scare-scrim"></div>
+      <div id="lethal-aftermath-card" class="lethal-aftermath-card" hidden>
+        <div class="lethal-badge mono">SIGNAL LOST · 呼吸停止</div>
+        <h2 id="lethal-title">你未能活着离开地下二层</h2>
+        <p id="lethal-cause" class="lethal-cause"></p>
+        <p id="lethal-counter-tip" class="lethal-tip"></p>
+        <div class="lethal-actions">
+          <button type="button" id="btn-lethal-retry" class="btn-crimson btn-lg">从本幕检查点重试</button>
+          <button type="button" id="btn-lethal-title" class="btn-ghost btn-lg">返回标题页</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ending-view" class="ending-view" hidden>
+      <img id="ending-bg-img" class="ending-full-img" src="assets/ending_true_dawn_stairwell.jpg" alt="终局画面" loading="lazy" decoding="async">
+      <canvas id="ending-fx-canvas" class="ending-fx-canvas" aria-hidden="true"></canvas>
+      <div class="ending-scrim"></div>
+      <div class="ending-card">
+        <div id="ending-badge" class="ending-badge mono">真结局 · TRUE ENDING</div>
+        <h2 id="ending-title">《封炉破晓》</h2>
+        <div id="ending-subtitle" class="ending-subtitle mono">Seal the Furnace, Break the Dawn</div>
+        <div id="ending-paragraphs" class="ending-paragraphs"></div>
+        <blockquote id="ending-epilogue" class="ending-epilogue"></blockquote>
+
+        <div id="ending-debrief" class="ending-debrief">
+          <div id="ending-debrief-head" class="debrief-head">
+            <div class="debrief-head-left">
+              <div class="card-kicker">子夜法医复盘报告</div>
+              <span id="ending-mode-label" class="debrief-mode-pill mono">标准叙事排班</span>
+            </div>
+            <div id="ending-rank-seal" class="rank-seal mono" hidden>A</div>
+          </div>
+          <div id="ending-badges-row" class="debrief-badges-row" hidden></div>
+          <div id="ending-debrief-grid" class="debrief-grid"></div>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" id="btn-ending-seeded" class="btn-crimson">开启随机排班二周目</button>
+          <button type="button" id="btn-ending-canonical" class="btn-clinical">重玩标准叙事局</button>
+          <button type="button" id="btn-ending-title" class="btn-ghost">返回标题界面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/data_story.js?v=12f7101243a4"></script>
+  <script src="js/pbr_materials.js?v=20261212h"></script>
+  <script src="js/audio_binaural.js?v=20261215b"></script>
+  <script src="js/world_geometry.js?v=20261212h"></script>
+  <script src="js/diegetic_rig.js?v=20261215d"></script>
+  <script src="js/cctv_crt.js?v=20261215d"></script>
+  <script src="js/fear_director.js?v=20261215e"></script>
+  <script src="js/forensic_modals.js?v=20261215e"></script>
+  <script src="js/nav_guide.js?v=20261212h"></script>
+  <script src="js/game_loop.js?v=20261215e"></script>
+</body>
+</html>
